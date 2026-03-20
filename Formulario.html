@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Generador de Permisos Unix</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #6a5acd, #ff9ecf);
+        color: #000;
+    }
+
+    .container {
+        background: rgba(255,255,255,0.9);
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+        margin-bottom: 20px;
+    }
+
+    input {
+        width: 80px;
+        font-size: 20px;
+        text-align: center;
+        margin: 10px;
+    }
+
+    select {
+        padding: 5px;
+        margin: 10px;
+    }
+
+    .resultado {
+        margin-top: 20px;
+        font-weight: bold;
+        font-size: 18px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Generador de Permisos (rwx)</h1>
+
+    <div>
+        <label>Número:</label>
+        <input type="text" id="numero" maxlength="3" value="000">
+    </div>
+
+    <div>
+        <label>Usuario:</label>
+        <select id="user"></select>
+
+        <label>Grupo:</label>
+        <select id="group"></select>
+
+        <label>Otros:</label>
+        <select id="others"></select>
+    </div>
+
+    <div class="resultado" id="chmod">
+        chmod 000 archivo.txt
+    </div>
+</div>
+
+<script>
+const opciones = {
+    "---": 0,
+    "--x": 1,
+    "-w-": 2,
+    "-wx": 3,
+    "r--": 4,
+    "r-x": 5,
+    "rw-": 6,
+    "rwx": 7
+};
+
+const numeros = Object.fromEntries(
+    Object.entries(opciones).map(([k,v]) => [v, k])
+);
+
+const selects = ["user", "group", "others"].map(id => document.getElementById(id));
+const input = document.getElementById("numero");
+const chmodText = document.getElementById("chmod");
+
+// llenar selects
+selects.forEach(select => {
+    for (let key in opciones) {
+        let option = document.createElement("option");
+        option.value = opciones[key];
+        option.textContent = key;
+        select.appendChild(option);
+    }
+});
+
+// actualizar desde número
+function actualizarDesdeNumero() {
+    let valor = input.value.replace(/[^0-7]/g, "");
+    if (valor.length !== 3) return;
+
+    valor.split("").forEach((num, i) => {
+        selects[i].value = num;
+    });
+
+    actualizarChmod();
+}
+
+// actualizar desde selects
+function actualizarDesdeSelects() {
+    let numero = selects.map(s => s.value).join("");
+    input.value = numero;
+    actualizarChmod();
+}
+
+// actualizar texto chmod
+function actualizarChmod() {
+    chmodText.textContent = `chmod ${input.value} archivo.txt`;
+}
+
+// eventos
+input.addEventListener("input", actualizarDesdeNumero);
+selects.forEach(s => s.addEventListener("change", actualizarDesdeSelects));
+
+// inicializar
+actualizarDesdeNumero();
+</script>
+
+</body>
+</html>
